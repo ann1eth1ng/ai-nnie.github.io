@@ -1,22 +1,28 @@
-# AI-nnie 3D 个人经历地图原型
+# AI-nnie · 3D 个人经历地图
 
-这是第一版交互骨架，先把地图、路线、小车和经历卡片跑通。当前的 3D 地标使用 Three.js 程序化几何体，后续会替换成 Blender 制作的原创 GLB 资产。
+当前版本使用 Blender 制作原创 3D 群岛地图、小车、道路、关卡节点和漂浮云朵，导出 GLB 后由 Three.js 在网页里加载。网页保留可点击的 3D 关卡、车辆移动、HTML 经历卡片和黑色缩放转场。
 
 ## 本地预览
 
-在这个文件夹运行：
+可以使用 Python 启动本地静态服务器：
 
 ```bash
 python3 -m http.server 8000
 ```
 
-然后打开 <http://localhost:8000>。
+然后打开 <http://localhost:8000>。如果在 VS Code 中打开本目录，也可通过 Live Server 扩展预览。
 
-## 下一步
+## Blender 文件
 
-1. 用真实经历替换 `app.js` 顶部的 `experiences` 数据。
-2. 在 Blender 中制作原创地图、地标和小车，导出为 GLB。
-3. 用 `GLTFLoader` 替换程序化模型，同时保留路线、点击和经历卡片逻辑。
-4. 加入每个关卡的照片、作品链接和移动端列表模式。
+- `assets/ai_nnie_map.blend` 是可继续编辑的 Blender 源场景。
+- `assets/ai_nnie_map.glb` 是网页加载的 3D 地图资产。
+- `assets/map-hero.png` 是 Blender 渲染图。
+- `work/build_ai_nnie_blender.py` 是生成场景、动画和导出文件的脚本。
 
-视觉参考是明亮、圆润的 3D 关卡地图。地图、角色、地标、UI 和图标会保持原创，不直接复制任何游戏资产。
+## 更新个人经历
+
+编辑 `app.js` 顶部的 `experiences` 数组，替换关卡标题、年份、摘要、详细内容与标签。现有四关是临时占位内容，不代表 Annie 的真实经历。
+
+## 参考与原创内容
+
+地图采用俯视卡通岛屿、路线、小车、关卡卡片等关卡选择体验。模型、地图布局、文字、图标和界面组件为 AI-nnie 网站原创设计，没有复制游戏的角色、Logo 或原始资源。

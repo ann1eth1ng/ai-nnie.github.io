@@ -204,18 +204,36 @@ function loadBlenderWorld() {
     blenderWorld = gltf.scene;
     blenderWorld.name = "BlenderWorld";
     blenderWorld.position.set(0, 0, 0);
-    // Blender's Z-up scene is rotated into Three.js's Y-up world.
-    blenderWorld.rotation.x = -Math.PI / 2;
-    blenderWorld.scale.setScalar(1);
+    // glTF converts Blender's Y-up-authored map to Z-up coordinates.
+    // Rotate it back so the map's elevation becomes Three.js Y.
+    blenderWorld.rotation.x = Math.PI / 2;
+    blenderWorld.scale.setScalar(0.92);
+    blenderWorld.position.set(0, 2.1, 0);
     scene.add(blenderWorld);
     const blenderBounds = new THREE.Box3().setFromObject(blenderWorld);
     console.info('Blender world loaded ' + JSON.stringify([blenderBounds.min.toArray(), blenderBounds.max.toArray()]));
     world.visible = false;
     blenderCar = blenderWorld.getObjectByName("AI-nnie_Vehicle");
-    // The GLB carries the Blender-authored drive animation. The browser car remains
-    // the fallback for manual route interpolation when the asset is unavailable.
-    activeCar = car;
+    // Use the car authored in Blender when the GLB is available.
+    activeCar = blenderCar || car;
     blenderWorld.traverse((object) => {
+      if (object.isMesh) {
+        const objectName = object.name.toLowerCase();
+        let color = 0xc5e6b3;
+        if (objectName.includes('water')) color = 0x3ebbd1;
+        else if (objectName.includes('earth')) color = 0x8f5b43;
+        else if (objectName.includes('grass')) color = 0x86cf67;
+        else if (objectName.includes('road')) color = 0xf3c575;
+        else if (objectName.includes('rock')) color = 0x82939a;
+        else if (objectName.includes('cloud')) color = 0xf5fbfa;
+        else if (objectName.includes('vehicle_body')) color = 0xf07a52;
+        else if (objectName.includes('vehicle_cabin')) color = 0x4d8fba;
+        else if (objectName.includes('vehicle_wheel')) color = 0x253743;
+        else if (objectName.includes('beacon')) color = 0xffc950;
+        object.material = new THREE.MeshStandardMaterial({ color, roughness: .88, side: THREE.DoubleSide });
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
       const match = object.name.match(/Stage_(\d+)_Beacon/);
       if (match) {
         object.userData.stageIndex = Number(match[1]) - 1;
@@ -227,7 +245,9 @@ function loadBlenderWorld() {
     console.info('Blender mesh count ' + blenderMeshCount + ' visible ' + blenderWorld.visible + ' children ' + blenderWorld.children.length);
     if (gltf.animations.length) {
       blenderMixer = new THREE.AnimationMixer(blenderWorld);
-      gltf.animations.forEach((clip) => blenderMixer.clipAction(clip).play());
+      gltf.animations.forEach((clip) => {
+        if (!clip.name.toLowerCase().includes('car_drive')) blenderMixer.clipAction(clip).play();
+      });
     }
     loading.classList.add("done");
   }, undefined, (error) => {
@@ -274,8 +294,14 @@ function selectStage(index) {
   moving = true;
   moveStart = performance.now();
   moveFrom.copy(activeCar.position);
-  moveTo.copy(nodes[index].position);
-  moveTo.y += .08;
+  if (blenderWorld && blenderNodes[index]) {
+    const targetWorld = blenderNodes[index].getWorldPosition(new THREE.Vector3());
+    targetWorld.y -= .32;
+    moveTo.copy(blenderWorld.worldToLocal(targetWorld));
+  } else {
+    moveTo.copy(nodes[index].position);
+    moveTo.y += .08;
+  }
   closeStagePanel();
   transitionWipe.classList.remove("recede");
   transitionWipe.classList.add("active");
