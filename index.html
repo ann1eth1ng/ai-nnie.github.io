@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AI-nnie 的个人经历关卡地图" />
+    <title>AI-nnie · Personal Odyssey</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" aria-label="AI-nnie 个人经历地图">
+      <canvas id="scene" aria-label="可交互的 3D 经历地图"></canvas>
+      <div class="transition-wipe" id="transitionWipe" aria-hidden="true"><div class="wipe-shape"></div></div>
+
+      <header class="hud">
+        <div class="brand-lockup">
+          <span class="brand-mark">AI<span>-</span>nnie</span>
+          <span class="brand-subtitle">PERSONAL ODYSSEY</span>
+        </div>
+        <div class="hud-hint">点击关卡，看看这一段经历</div>
+        <button class="map-toggle" id="mapToggle" type="button" aria-label="打开经历列表">☰</button>
+      </header>
+
+      <section class="intro-card" aria-labelledby="intro-title">
+        <p class="eyebrow">A MAP OF BECOMING</p>
+        <h1 id="intro-title">我可以成为很多种样子。</h1>
+        <p>沿着这条路，打开我的每一段经历。</p>
+      </section>
+
+      <aside class="stage-list" id="stageList" aria-label="经历关卡列表"></aside>
+
+      <section class="stage-panel" id="stagePanel" aria-live="polite" aria-hidden="true">
+        <button class="close-panel" id="closePanel" type="button" aria-label="关闭经历卡片">×</button>
+        <div class="panel-kicker" id="panelKicker"></div>
+        <h2 id="panelTitle"></h2>
+        <p class="panel-period" id="panelPeriod"></p>
+        <p class="panel-summary" id="panelSummary"></p>
+        <div class="tag-row" id="panelTags"></div>
+        <div class="panel-divider"></div>
+        <p class="panel-body" id="panelBody"></p>
+        <button class="next-stage" id="nextStage" type="button">继续旅程 <span>→</span></button>
+      </section>
+
+      <div class="loading" id="loading" role="status">正在展开地图…</div>
+      <div class="reduced-motion" id="reducedMotion" hidden>已为你降低动画强度</div>
+    </main>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
